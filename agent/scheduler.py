@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import logging
 import signal
-import sys
 import time
+from datetime import date as _date
 
 from .config import AgentConfig
 from .orchestrator import Orchestrator
@@ -33,20 +33,27 @@ def run_loop(config: AgentConfig) -> None:
     signal.signal(signal.SIGTERM, _handle_signal)
 
     log.info(
-        "Starting ticket monitor: url=%s  date=%s  interval=%ds",
+        "Starting ticket monitor: url=%s  dates=%s  interval=%ds",
         config.target.url,
-        config.target.date,
+        config.target.dates,
         interval,
     )
 
     while not _stop[0]:
+        # Stop if all configured dates are now in the past
+        today = _date.today()
+        active_dates = [d for d in config.target.dates if _date.fromisoformat(d) >= today]
+        if not active_dates:
+            log.info("All configured dates have passed — stopping monitor.")
+            break
+
         try:
             result = orchestrator.poll()
         except Exception as e:
             log.error("Poll failed: %s", e, exc_info=True)
             result = None
 
-        if stop_after_found and result and result.available:
+        if stop_after_found and result and any(r.available for r in result):
             log.info("Tickets found and stop_after_found=true — exiting.")
             break
 

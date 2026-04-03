@@ -15,20 +15,59 @@ class Child(BaseModel):
     age: int = Field(..., ge=0, le=17, description="Child age in years")
 
 
+class DomCheckConfig(BaseModel):
+    """
+    Playwright-based DOM check — loads the page, navigates to the target date's
+    month, and reads a specific element attribute to determine availability.
+
+    Placeholders in `selector`:
+      {date_long}  — e.g. "Sunday, April 19, 2026"
+    """
+    url: str
+    selector: str          # CSS selector with optional {date_long} placeholder
+    attribute: str = "aria-label"
+    unavailable_contains: str  # If attribute contains this string → not available
+
+
+class ApiCheckConfig(BaseModel):
+    """
+    Optional direct API check — bypasses Playwright + Claude entirely.
+    The endpoint is called once per date; availability is determined by
+    evaluating `available_field` from the JSON response against `available_when`.
+
+    Placeholders in `body`:
+      {date_iso}      YYYY-MM-DD
+      {date_dmy}      DD/MM/YYYY
+      {date_dmy_dash} DD-MM-YYYY
+    """
+    url: str
+    method: str = "POST"
+    body: str = ""
+    headers: dict = Field(default_factory=dict)
+    # Dotted path into JSON response, e.g. "0.hihaPlaces" → response[0]["hihaPlaces"]
+    available_field: str
+    # Python expression evaluated with `value` set to the field's value
+    available_when: str = "value > 0"
+
+
 class TargetConfig(BaseModel):
     url: str = Field(..., description="Ticket page URL to monitor")
-    date: str = Field(..., description="Target date (YYYY-MM-DD)")
+    dates: List[str] = Field(..., description="Target dates to check (YYYY-MM-DD)")
+    post_load_js: Optional[str] = Field(None, description="JS to run after page load; use {date_iso} and {date_dmy} placeholders")
+    api_check: Optional[ApiCheckConfig] = Field(None, description="Direct API check config; bypasses scraper+Claude")
+    dom_check: Optional[DomCheckConfig] = Field(None, description="DOM attribute check via Playwright; bypasses Claude")
     adults: int = Field(..., ge=1, le=20)
     children: List[Child] = Field(default_factory=list)
 
-    @field_validator("date")
+    @field_validator("dates")
     @classmethod
-    def validate_date(cls, v: str) -> str:
+    def validate_dates(cls, v: List[str]) -> List[str]:
         from datetime import date
-        try:
-            date.fromisoformat(v)
-        except ValueError:
-            raise ValueError(f"date must be YYYY-MM-DD, got: {v!r}")
+        for d in v:
+            try:
+                date.fromisoformat(d)
+            except ValueError:
+                raise ValueError(f"date must be YYYY-MM-DD, got: {d!r}")
         return v
 
     @property

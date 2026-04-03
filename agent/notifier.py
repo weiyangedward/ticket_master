@@ -12,6 +12,7 @@ from .interpreter import AvailabilityResult
 def _build_email(
     config: AgentConfig,
     result: AvailabilityResult,
+    date: str,
     subject: str,
 ) -> MIMEMultipart:
     msg = MIMEMultipart("alternative")
@@ -25,9 +26,9 @@ def _build_email(
 
     html_body = f"""
     <html><body>
-    <h2>🎟 Tickets Available!</h2>
+    <h2>Tickets Available!</h2>
     <p><strong>URL:</strong> <a href="{target.url}">{target.url}</a></p>
-    <p><strong>Date:</strong> {target.date}</p>
+    <p><strong>Date:</strong> {date}</p>
     <p><strong>Adults:</strong> {target.adults} &nbsp; <strong>Children:</strong> {target.children_description}</p>
     {price_line}
     {details_line}
@@ -40,7 +41,7 @@ def _build_email(
     plain_body = (
         f"Tickets Available!\n\n"
         f"URL: {target.url}\n"
-        f"Date: {target.date}\n"
+        f"Date: {date}\n"
         f"Adults: {target.adults}  Children: {target.children_description}\n"
         f"Price: {result.price or 'unknown'}\n"
         f"Finding: {result.reasoning}\n"
@@ -52,10 +53,10 @@ def _build_email(
     return msg
 
 
-def send_availability_alert(config: AgentConfig, result: AvailabilityResult) -> None:
+def send_availability_alert(config: AgentConfig, result: AvailabilityResult, date: str) -> None:
     n = config.notification
-    subject = f"Tickets available for {config.target.date} — {config.target.url}"
-    msg = _build_email(config, result, subject)
+    subject = f"Tickets available for {date} — {config.target.url}"
+    msg = _build_email(config, result, date, subject)
 
     with smtplib.SMTP(n.smtp_host, n.smtp_port) as smtp:
         smtp.ehlo()
@@ -74,8 +75,9 @@ def send_test_email(config: AgentConfig) -> None:
         details="Test email sent successfully.",
     )
     n = config.notification
+    date = config.target.dates[0] if config.target.dates else "N/A"
     subject = "[TEST] Ticket agent email test"
-    msg = _build_email(config, fake_result, subject)
+    msg = _build_email(config, fake_result, date, subject)
 
     with smtplib.SMTP(n.smtp_host, n.smtp_port) as smtp:
         smtp.ehlo()

@@ -1,0 +1,32 @@
+target:
+  url: "https://tickets.sagradafamilia.org/en/1-individual/4375-sagrada-familia"
+  dates:
+    - "2026-04-04"
+    - "2026-04-05"
+    - "2026-04-06"
+    - "2026-04-19"
+  adults: 3
+  children:
+    - age: 2
+  # Direct DOM check — reads aria-label on each date cell; no Claude needed
+  dom_check:
+    url: "https://tickets.sagradafamilia.org/en/1-individual/4375-sagrada-familia"
+    selector: "td[aria-label*='{date_long}']"
+    attribute: "aria-label"
+    unavailable_contains: "Not available"
+
+monitoring:
+  check_interval_seconds: 1800    # 30 minutes
+  stop_after_found: true
+  scraper_mode: "dynamic"
+  request_timeout_seconds: 30
+
+claude:
+  model: "claude-haiku-4-5-20251001"
+  max_tokens: 512
+
+notification:
+  email_to: "weiyangedward@gmail.com"
+  email_from: "weiyangedward@gmail.com"
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587

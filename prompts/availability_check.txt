@@ -11,15 +11,18 @@ PAGE CONTENT (HTML/text excerpt):
 {screenshot_instruction}
 
 Determine whether tickets matching the criteria above are available on this page. Consider:
-- Are there any "Add to cart", "Book now", "Select tickets", or similar CTAs that are enabled (not greyed out)?
-- Are there date pickers showing availability for the target date?
-- Is there a sold-out, fully booked, or unavailable message?
+- Is the target date highlighted, selected, or shown without a "no-availability", "sold-out", or "blocked" indicator? If so, it IS available — even if the booking hasn't been fully completed yet.
+- Are time slots or session options visible after the date is selected? That confirms availability.
+- Is the date explicitly marked as "no-availability", "sold out", "fully booked", or "disabled"? That means NOT available.
+- Are there any "Add to cart", "Book now", or "Select tickets" CTAs that are enabled?
 - Does the page appear to be an error page, CAPTCHA, or redirect?
 
+IMPORTANT: A multi-step booking form where the date is selectable/highlighted but further steps (time, people) haven't been filled yet should be treated as AVAILABLE — the date itself having capacity is what matters.
+
 Respond ONLY with valid JSON in this exact format (no other text):
-{
+{{
   "available": true,
   "reasoning": "one sentence explanation of what you found",
   "price": "$45/adult",
   "details": "any other relevant info or null"
-}
+}}
