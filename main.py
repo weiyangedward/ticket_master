@@ -39,8 +39,10 @@ def run(ctx: click.Context) -> None:
 @click.pass_context
 def check(ctx: click.Context) -> None:
     """Run a single availability check and print the result (no email sent)."""
+    from agent.api_checker import check_via_api
     from agent.interpreter import Interpreter
     from agent.scraper import fetch
+    from datetime import date as _date
 
     config = load_config(ctx.obj["config_path"])
     config.validate_secrets()
@@ -48,19 +50,33 @@ def check(ctx: click.Context) -> None:
     url = config.target.url
     mode = config.monitoring.scraper_mode
     timeout = config.monitoring.request_timeout_seconds
+    today = _date.today()
 
-    click.echo(f"Fetching {url} ...")
-    html, screenshot = fetch(url, mode=mode, timeout=timeout)
+    interpreter = Interpreter(config) if not config.target.api_check else None
+    for date in config.target.dates:
+        if _date.fromisoformat(date) < today:
+            click.echo(f"\n  {date} — skipping (past date)")
+            continue
 
-    click.echo("Asking Claude to interpret the page ...")
-    result = Interpreter(config).check_availability(html, screenshot)
+        if config.target.api_check:
+            click.echo(f"\nAPI check for date={date} ...")
+            result = check_via_api(config.target.api_check, date)
+        elif config.target.dom_check:
+            from agent.dom_checker import check_via_dom
+            click.echo(f"\nDOM check for date={date} ...")
+            result = check_via_dom(config.target.dom_check, date, timeout=config.monitoring.request_timeout_seconds)
+        else:
+            click.echo(f"\nFetching {url} for date={date} ...")
+            html, screenshot = fetch(url, mode=mode, timeout=timeout, target_date=date, post_load_js=config.target.post_load_js)
+            click.echo("Asking Claude to interpret the page ...")
+            result = interpreter.check_availability(html, screenshot, date=date)
 
-    click.echo()
-    click.echo(f"  Available : {result.available}")
-    click.echo(f"  Price     : {result.price or 'unknown'}")
-    click.echo(f"  Reasoning : {result.reasoning}")
-    if result.details:
-        click.echo(f"  Details   : {result.details}")
+        click.echo(f"  Date      : {date}")
+        click.echo(f"  Available : {result.available}")
+        click.echo(f"  Price     : {result.price or 'unknown'}")
+        click.echo(f"  Reasoning : {result.reasoning}")
+        if result.details:
+            click.echo(f"  Details   : {result.details}")
 
 
 @cli.command("validate-url")

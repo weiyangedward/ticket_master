@@ -10,8 +10,8 @@ Based on the domain, path structure, and common ticketing website patterns, sugg
 - Common ticketing platforms: ticketmaster.com, axs.com, seetickets.com, eventbrite.com, etc.
 
 Respond ONLY with valid JSON in this exact format (no other text):
-{
+{{
   "suggested_url": "https://...",
   "confidence": "high",
   "reasoning": "one sentence explaining the correction"
-}
+}}

@@ -51,6 +51,7 @@ class Interpreter:
         self,
         html: str,
         screenshot_path: Optional[str] = None,
+        date: Optional[str] = None,
     ) -> AvailabilityResult:
         template = _load_prompt("availability_check.txt")
         screenshot_instruction = ""
@@ -74,7 +75,7 @@ class Interpreter:
             screenshot_instruction = "A screenshot of the page is provided above."
 
         prompt = template.format(
-            date=self._cfg.target.date,
+            date=date or (self._cfg.target.dates[0] if self._cfg.target.dates else ""),
             adults=self._cfg.target.adults,
             children_description=self._cfg.target.children_description,
             page_content=html[:_MAX_HTML_CHARS],

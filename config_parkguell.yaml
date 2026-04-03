@@ -1,0 +1,35 @@
+target:
+  url: "https://www.parkguellonline.cat/pg_muslinkIII/venda/index.jsp?lang=3&nom_cache=PARC&property=PARC&grupActiv=1&_ga=2.236397126.696222443.1775246057-511949905.1775246057&_gl=1*18yhtrb*_gcl_au*OTY1ODEwMjM1LjE3NzUyNDYwNTc.*_ga*NTExOTQ5OTA1LjE3NzUyNDYwNTc.*_ga_V26ZEF0C62*czE3NzUyNDYwNTckbzEkZzEkdDE3NzUyNDYwNzIkajYwJGwwJGgw#close"
+  dates:
+    - "2026-04-04"
+    - "2026-04-05"
+    - "2026-04-06"
+  adults: 3
+  children:
+    - age: 2
+  # Direct API check — bypasses Playwright + Claude entirely (faster, cheaper)
+  api_check:
+    url: "https://www.parkguellonline.cat/pg_muslinkIII/ActionServletJson"
+    method: "POST"
+    body: "elem=activitatsNou&codiMuseu=PARC&property=PARC&codiActiv=&codiCombi=&codiCicle=&grupActiv=1&dataVisita={date_dmy_dash}&lang=3"
+    headers:
+      Content-Type: "application/x-www-form-urlencoded"
+      Referer: "https://www.parkguellonline.cat/pg_muslinkIII/venda/index.jsp"
+    available_field: "0.hihaPlaces"
+    available_when: "value > 0"
+
+monitoring:
+  check_interval_seconds: 3600
+  stop_after_found: true
+  scraper_mode: "dynamic"        # "static" | "dynamic" | "auto"
+  request_timeout_seconds: 30
+
+claude:
+  model: "claude-haiku-4-5-20251001"
+  max_tokens: 512
+
+notification:
+  email_to: "weiyangedward@gmail.com"
+  email_from: "weiyangedward@gmail.com"
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
