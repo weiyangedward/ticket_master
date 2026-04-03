@@ -1,0 +1,10 @@
+version: "3.9"
+
+services:
+  agent:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data          # SQLite state persists across restarts
+      - ./config.yaml:/app/config.yaml  # Live-edit config without rebuilding
+    restart: unless-stopped

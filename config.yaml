@@ -1,0 +1,23 @@
+target:
+  url: "https://www.example-tickets.com/events/2026-07-04"
+  date: "2026-07-04"
+  adults: 2
+  children:
+    - age: 8
+    - age: 5
+
+monitoring:
+  check_interval_seconds: 60
+  stop_after_found: true
+  scraper_mode: "auto"           # "static" | "dynamic" | "auto"
+  request_timeout_seconds: 30
+
+claude:
+  model: "claude-haiku-4-5-20251001"
+  max_tokens: 512
+
+notification:
+  email_to: "your@email.com"
+  email_from: "alerts@yourdomain.com"
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587

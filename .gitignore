@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Data / state
+data/
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Playwright
+.playwright/
+
+# macOS
+.DS_Store

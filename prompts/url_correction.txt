@@ -1,0 +1,17 @@
+A user is trying to monitor ticket availability at this URL:
+{url}
+
+The URL returned HTTP {status_code} or was unreachable (error: {error}).
+
+Based on the domain, path structure, and common ticketing website patterns, suggest the most likely correct URL for buying tickets. Consider:
+- Typos in the domain name
+- Missing or wrong path segments (e.g., /events/ vs /tickets/)
+- Date format issues in the URL
+- Common ticketing platforms: ticketmaster.com, axs.com, seetickets.com, eventbrite.com, etc.
+
+Respond ONLY with valid JSON in this exact format (no other text):
+{
+  "suggested_url": "https://...",
+  "confidence": "high",
+  "reasoning": "one sentence explaining the correction"
+}

@@ -1,0 +1,25 @@
+You are a ticket availability checker. Analyze the following web page content and determine if tickets are available for the given criteria.
+
+SEARCH CRITERIA:
+- Date: {date}
+- Adults: {adults}
+- Children: {children_description}
+
+PAGE CONTENT (HTML/text excerpt):
+{page_content}
+
+{screenshot_instruction}
+
+Determine whether tickets matching the criteria above are available on this page. Consider:
+- Are there any "Add to cart", "Book now", "Select tickets", or similar CTAs that are enabled (not greyed out)?
+- Are there date pickers showing availability for the target date?
+- Is there a sold-out, fully booked, or unavailable message?
+- Does the page appear to be an error page, CAPTCHA, or redirect?
+
+Respond ONLY with valid JSON in this exact format (no other text):
+{
+  "available": true,
+  "reasoning": "one sentence explanation of what you found",
+  "price": "$45/adult",
+  "details": "any other relevant info or null"
+}
