@@ -27,6 +27,9 @@ class DomCheckConfig(BaseModel):
     selector: str          # CSS selector with optional {date_long} placeholder
     attribute: str = "aria-label"
     unavailable_contains: str  # If attribute contains this string → not available
+    # If set, click the date cell then check if this text appears on the page.
+    # Lets you confirm time-slot availability after date selection.
+    page_unavailable_text: Optional[str] = None
 
 
 class ApiCheckConfig(BaseModel):

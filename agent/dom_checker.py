@@ -61,7 +61,28 @@ def check_via_dom(cfg: DomCheckConfig, target_date: str, timeout: int = 30) -> A
             )
 
         attr_value = el.get_attribute(cfg.attribute) or ""
-        available = cfg.unavailable_contains not in attr_value
+        date_available = cfg.unavailable_contains not in attr_value
+
+        reasoning: str
+        available: bool
+
+        if not date_available:
+            available = False
+            reasoning = f"aria-label={attr_value!r} — contains {cfg.unavailable_contains!r}"
+        elif cfg.page_unavailable_text:
+            # Date cell looks open — click it and check if time slots load
+            page.evaluate("el => el.click()", el)
+            page.wait_for_timeout(2000)
+            page_text = page.inner_text("body")
+            if cfg.page_unavailable_text in page_text:
+                available = False
+                reasoning = f"aria-label={attr_value!r} — date selectable but timeslot section shows {cfg.page_unavailable_text!r}"
+            else:
+                available = True
+                reasoning = f"aria-label={attr_value!r} — date selectable and no {cfg.page_unavailable_text!r} found"
+        else:
+            available = True
+            reasoning = f"aria-label={attr_value!r} — no blocking indicator"
 
         log.info(
             "DOM result: date=%s attr=%r available=%s",
@@ -74,7 +95,7 @@ def check_via_dom(cfg: DomCheckConfig, target_date: str, timeout: int = 30) -> A
 
     return AvailabilityResult(
         available=available,
-        reasoning=f"aria-label={attr_value!r} — {'no blocking indicator' if available else f'contains {cfg.unavailable_contains!r}'}",
+        reasoning=reasoning,
         price=None,
         details=None,
     )

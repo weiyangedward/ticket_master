@@ -1,0 +1,31 @@
+target:
+  url: "https://tickets.sagradafamilia.org/en/1-individual/4443-sagrada-familia-with-towers"
+  dates:
+    - "2026-04-04"
+    - "2026-04-05"
+    - "2026-04-06"
+  adults: 3
+  children:
+    - age: 2
+  dom_check:
+    url: "https://tickets.sagradafamilia.org/en/1-individual/4443-sagrada-familia-with-towers"
+    selector: "td[aria-label*='{date_long}']"
+    attribute: "aria-label"
+    unavailable_contains: "Not available"
+    page_unavailable_text: "No availability"
+
+monitoring:
+  check_interval_seconds: 600     # 10 minutes
+  stop_after_found: false
+  scraper_mode: "dynamic"
+  request_timeout_seconds: 30
+
+claude:
+  model: "claude-haiku-4-5-20251001"
+  max_tokens: 512
+
+notification:
+  email_to: "weiyangedward@gmail.com"
+  email_from: "weiyangedward@gmail.com"
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
