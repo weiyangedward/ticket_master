@@ -72,8 +72,8 @@ class Orchestrator:
                 result.reasoning,
             )
 
-            if result.available and not was_available:
-                log.info("Availability detected for %s — sending email alert", date)
+            if result.available:
+                log.info("Tickets available for %s — sending email alert", date)
                 send_availability_alert(self._cfg, result, date)
 
             results.append(result)

@@ -13,8 +13,13 @@ python3 main.py --config <config_file> test-email   # verify SMTP works
 
 ## Config files
 
-- `config_parkguell.yaml` — Park Güell (direct API check)
-- `config_sagrada.yaml` — Sagrada Família (Playwright DOM check)
+All configs live in `config/`:
+
+- `config/config_parkguell.yaml` — Park Güell (direct API check)
+- `config/config_sagrada.yaml` — Sagrada Família basic entry
+- `config/config_sagrada_guided.yaml` — Sagrada Família with guided tour
+- `config/config_sagrada_towers.yaml` — Sagrada Família with towers
+- `config/config_sagrada_guide_towers.yaml` — Sagrada Família guide + towers
 
 ## Architecture
 

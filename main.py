@@ -8,11 +8,18 @@ import click
 
 from agent.config import load_config
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
+class _FlushHandler(logging.StreamHandler):
+    def emit(self, record: logging.LogRecord) -> None:
+        super().emit(record)
+        self.flush()
+
+_handler = _FlushHandler(sys.stderr)
+_handler.setFormatter(logging.Formatter(
+    fmt="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
-)
+))
+logging.root.setLevel(logging.INFO)
+logging.root.addHandler(_handler)
 
 
 @click.group()

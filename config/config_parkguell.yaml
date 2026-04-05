@@ -20,7 +20,7 @@ target:
 
 monitoring:
   check_interval_seconds: 3600
-  stop_after_found: true
+  stop_after_found: false
   scraper_mode: "dynamic"        # "static" | "dynamic" | "auto"
   request_timeout_seconds: 30
 
